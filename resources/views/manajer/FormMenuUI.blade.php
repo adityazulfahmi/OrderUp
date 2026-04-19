@@ -1,169 +1,72 @@
-@extends('manajer')
+<x-layouts.staff
+    :title="$promosi ? 'Tambah Menu Promosi' : 'Tambah Menu'"
+    pageEyebrow="Manajer &middot; Menu"
+    :pageTitle="$promosi ? 'Tambah menu promosi' : 'Tambah menu baru'"
+    pageLead="Lengkapi data menu — nama, kategori, harga, deskripsi, dan foto. Semua field bertanda * wajib diisi."
+>
+    @if ($errors->any())
+        <div class="mb-6"><x-alert variant="error"><ul class="list-disc pl-4 space-y-0.5">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></x-alert></div>
+    @endif
 
-@section('content')
+    <form method="POST" action="{{ route('addmenu_store') }}" enctype="multipart/form-data" class="space-y-8">
+        @csrf
 
+        <div class="surface p-6 md:p-8">
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <x-field label="Nama menu *" name="name">
+                    <x-input name="name" placeholder="Contoh: Nasi Goreng Spesial" :required="true" :autofocus="true" />
+                </x-field>
 
-<div class="container">
-    <div class="row">
-        <div class="col-md-10 col-md-offset-2">
-            @if(Session::has('message'))                
-                <div class="alert {{ Session::get('alert-class') }}">
-                    <a href="#" class="close" data-dismiss="alert">&times;</a>
-                    {{ Session::get('message') }}
-                </div>
-            @endif
+                <x-field label="Harga (Rp) *" name="harga">
+                    <x-input type="number" name="harga" placeholder="Contoh: 25000" :required="true" />
+                </x-field>
 
-            <div id="error-cont" class="alert alert-danger" style="display:none;">
-                <!-- <a href="#" class="close" data-dismiss="alert">&times;</a> -->
-                <p id="error-msg"></p>
-            </div>
-
-            <div class="col-xs-12 panel" id="formEditKaryawan">
-                <h3>Tambah Menu {{ $promosi? "Promosi" : "" }}</h3>
-
-                <div class="form-group col-xs-8">
-                    {!! Form::open(array('route' => 'addmenu_store', 'class' => 'form', 'name'=>'add-menu', 'files'=>true)) !!}
-
-                    <label for="exampleInputNama">Nama Menu*</label>
-                    {!! Form::text('name', null, array('required', 'class'=>'form-control', 'id'=>'exampleInputNama', 'placeholder'=>'Nama Menu')) !!}
-                </div>
-
-                <div class="form-group col-xs-4">
-                    <label for="exampleInputAlamat">Harga*</label>
-                    {!! Form::text('harga', null, 
-                    array('required', 'type'=>'number', 'class'=>'form-control', 'id'=>'exampleInputAlamat', 'placeholder'=>'Contoh : 1000')) !!}
-                </div>
-                <div class="clearfix visible-xs-block"></div>
-                
-                <div class="form-group col-xs-12">
-                    <label for="exampleInputDes">Deskripsi*</label>
-                     {!! Form::textarea('deskripsi', null, 
-                        array('required', 'class'=>'form-control','rows'=>5, 'placeholder'=>'Masukkan Deskripsi Menu')) !!}
+                <div class="md:col-span-2">
+                    <x-field label="Deskripsi *" name="deskripsi">
+                        <textarea name="deskripsi" rows="4" required placeholder="Ceritakan tentang menu ini — bahan, rasa, porsi..."
+                            class="block w-full rounded-md border border-sand bg-cream-deep/40 px-4 py-3 text-sm text-ink outline-none transition placeholder:text-ink-mute/70 focus:border-terracotta focus:bg-white focus:ring-2 focus:ring-terracotta/20"></textarea>
+                    </x-field>
                 </div>
 
-                <div class="form-group col-xs-6">
-                    <label for="exampleInputKat">Kategori Menu*</label> <br>
-                    {!! Form::select('kategori', array('Menu Pembuka' => 'Menu Pembuka', 
-                                                        'Menu Utama' => 'Menu Utama',
-                                                        'Menu Sampingan' => 'Menu Sampingan',
-                                                        'Menu Penutup' => 'Menu Penutup',
-                                                        'Menu Minuman' => 'Menu Minuman'), null, 
-                                                        ['class' => 'selectpicker']) !!}
-                        
-                </div>
+                <x-field label="Kategori menu *" name="kategori">
+                    <select name="kategori" required class="block w-full rounded-md border border-sand bg-cream-deep/40 px-4 py-3 text-sm text-ink outline-none transition focus:border-terracotta focus:bg-white focus:ring-2 focus:ring-terracotta/20">
+                        @foreach (['Menu Pembuka', 'Menu Utama', 'Menu Sampingan', 'Menu Penutup', 'Menu Minuman'] as $opt)
+                            <option value="{{ $opt }}">{{ $opt }}</option>
+                        @endforeach
+                    </select>
+                </x-field>
 
-                <div class="form-group col-xs-6">
-                    <label for="Gamber Menu">Gambar Menu*</label>
-                    <input id="menu-pic" type="file" class="file"
-                    {!! Form::file('foto', array('class'=>'form-control')) !!}
-                </div> 
-                
-                <div class="clearfix visible-xs-block"></div>
-                 
-                 @if ($promosi)
-                    <div class="form-group col-xs-12">
-                        <label for="exampleInputDes">Tanggal Terakhir Promosi </label>
-                        <br>
-                        {!! Form::input('date', 'end_date_promosi') !!}
+                <x-field label="Foto menu *" name="foto" hint="png / jpg / gif">
+                    <input type="file" name="foto" accept="image/*" required
+                        class="block w-full rounded-md border border-sand bg-cream-deep/40 px-4 py-3 text-sm text-ink file:mr-3 file:rounded file:border-0 file:bg-ink file:px-3 file:py-1.5 file:text-xs file:font-semibold file:uppercase file:tracking-[0.14em] file:text-cream hover:file:bg-rust focus:border-terracotta focus:bg-white focus:ring-2 focus:ring-terracotta/20">
+                </x-field>
+
+                @if ($promosi)
+                    <div class="md:col-span-2">
+                        <x-field label="Tanggal berakhir promosi" name="end_date_promosi">
+                            <x-input type="date" name="end_date_promosi" />
+                        </x-field>
                     </div>
-                    <div style="display:none;">
-                        Yes {!! Form::radio('is_promosi', 1, true) !!}
-                        No {!! Form::radio('is_promosi', 0, false) !!}
-
-                        Yes {!! Form::radio('is_rekomendasi', 1, false) !!}
-                        No {!! Form::radio('is_rekomendasi', 0, true) !!}
-         
-                        {!! Form::input('date', 'end_date_rekomendasi') !!}
-
-                        {!! Form::text('diskon', null, 
-                        array('class'=>'form-control', 'placeholder'=>'')) !!}
-
-                        {!! Form::text('durasi_penyelesaian', null, 
-                        array('class'=>'form-control', 'placeholder'=>'')) !!}
-
-                        Available {!! Form::radio('status', 1, true) !!}
-                        Not Available {!! Form::radio('status', 0, false) !!}
- 
-                    </div>
+                    <input type="hidden" name="is_promosi" value="1">
+                    <input type="hidden" name="is_rekomendasi" value="0">
                 @else
-                    <div style="display:none;">
-                        Yes {!! Form::radio('is_rekomendasi', 1, false) !!}
-                        No {!! Form::radio('is_rekomendasi', 0, true) !!}
-         
-                        {!! Form::input('date', 'end_date_rekomendasi') !!}
-                        
-                        Yes {!! Form::radio('is_promosi', 1, false) !!}
-                        No {!! Form::radio('is_promosi', 0, true) !!}
-            
-                        {!! Form::input('date', 'end_date_promosi') !!}
-
-                        {!! Form::text('diskon', null, 
-                        array('class'=>'form-control', 'placeholder'=>'')) !!}
-
-                        {!! Form::text('durasi_penyelesaian', null, 
-                        array('class'=>'form-control', 'placeholder'=>'')) !!}
-
-                        Available {!! Form::radio('status', 1, true) !!}
-                        Not Available {!! Form::radio('status', 0, false) !!}
-                    </div>  
+                    <input type="hidden" name="is_promosi" value="0">
+                    <input type="hidden" name="is_rekomendasi" value="0">
                 @endif
 
-                <div class="clearfix visible-xs-block"></div>
+                <input type="hidden" name="end_date_rekomendasi" value="">
+                @if (!$promosi)<input type="hidden" name="end_date_promosi" value="">@endif
+                <input type="hidden" name="diskon" value="0">
+                <input type="hidden" name="durasi_penyelesaian" value="0">
+                <input type="hidden" name="status" value="1">
+            </div>
 
+            <p class="mt-5 text-xs text-ink-mute">* wajib diisi</p>
+        </div>
 
-                <div class="form-group col-xs-12">
-                    <p>*harus diisi</p>
-                </div>
-                <div class = "col-xs-3 col-xs-offset-3">
-                    <a href="{{ url('/manajermenu') }}" id="batal-button" class="btn btn-primary col-xs-12">
-                        Batal
-                    </a>
-                </div>
-                <div class = "col-xs-3">
-                    {!! Form::submit('Simpan', array('class' => 'btn btn-primary col-xs-12', 'id' => 'simpan-button')) !!}
-                </div>
-                <div class="clearfix visible-xs-block"></div>
-                <div class="clearfix visible-xs-block"></div>
-                {!! Form::close() !!}
-            </div>            
-        </div>   
-    </div>
-</div>
-
-<script type="text/javascript">
-    var validator = new FormValidator('add-menu', [{
-            name: 'harga',
-            display: 'Harga',
-            rules: 'numeric|greater_than[0]'
-        },
-        {
-            name: 'foto',
-            display: 'Gambar Menu',
-            rules: 'required|is_file_type[gif,png,jpg]'
-        },
-        {
-            name:'name',
-            display: 'Nama Menu',
-            rules:'required'
-        },
-        {
-            name: 'deskripsi',
-            display: 'Deskripsi Menu',
-            rules: 'required'
-        }
-        ], function(errors, event) {
-            var SELECTOR_ERRORS = $('#error-msg');
-
-            if (errors.length > 0) {
-                // Show the errors
-                SELECTOR_ERRORS.empty();
-                for (var i = 0, errorLength = errors.length; i < errorLength; i++) {
-                    SELECTOR_ERRORS.append(errors[i].message + '<br />');
-                }
-                $('#error-cont').show("slow");
-                // alert('errors!!');
-            }
-        });
-</script>
-
-@endsection
+        <div class="flex items-center justify-end gap-3">
+            <a href="{{ url('/manajermenu') }}" class="text-xs font-semibold uppercase tracking-[0.14em] text-ink-mute hover:text-ink">Batal</a>
+            <x-button variant="primary" size="md">Simpan menu</x-button>
+        </div>
+    </form>
+</x-layouts.staff>

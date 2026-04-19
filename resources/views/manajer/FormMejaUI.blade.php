@@ -1,86 +1,53 @@
-@extends('manajer')
+<x-layouts.staff
+    title="Tambah Meja"
+    pageEyebrow="Manajer &middot; Meja"
+    pageTitle="Tambah meja baru"
+    pageLead="Kode masuk akan dibuat otomatis dan wajib diberikan kepada tamu yang duduk di meja ini."
+>
+    @if ($errors->any())
+        <div class="mb-6"><x-alert variant="error"><ul class="list-disc pl-4 space-y-0.5">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></x-alert></div>
+    @endif
 
-@section('content')
+    <form method="POST" action="{{ route('addmeja_store') }}" class="space-y-8" x-data="{
+        kode: '',
+        generate() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            let out = '';
+            for (let i = 0; i < 5; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+            this.kode = out;
+        },
+        init() { this.generate(); },
+    }">
+        @csrf
 
-<ul>
-    @foreach($errors->all() as $error)
-        <li></li>
-    @endforeach
-</ul>
-<div class="container">
-    <div class="row">
-        <div class="col-md-10 col-md-offset-2">
-            @if(Session::has('message'))                
-                <div class="alert {{ Session::get('alert-class') }}">
-                    <a href="#" class="close" data-dismiss="alert">&times;</a>
-                    {{ Session::get('message') }}
-                </div>
-            @endif
-            
-            <div class="col-xs-12 panel" id="formEditKaryawan">
-                <h3>Tambah Meja</h3>
+        <div class="surface p-6 md:p-8">
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <x-field label="Nomor meja *" name="nomormeja" hint="contoh: MA-09">
+                    <x-input name="nomormeja" placeholder="Masukkan nomor meja" :required="true" :autofocus="true" />
+                </x-field>
 
-                <div class="form-group col-xs-12">
-                    {!! Form::open(array('route' => 'addmeja_store', 'class' => 'form')) !!}
-                    {!! Form::label('Nomor Meja*') !!}
-                    {!! Form::text('nomormeja', null, 
-                        array('required', 'class'=>'form-control', 'placeholder'=>'Masukkan Nomor Meja')) !!}
-                </div>
-                <div class="form-group col-xs-12">
-                    {!! Form::label('Kode Masuk Meja') !!}
-                    <div style="display:none;">
-                         {!! Form::text('kodemasuk', null, 
-                        array('required', 'id' => 'kode', 'class'=>'form-control', 'placeholder'=>'Generate Kode Masuk Meja')) !!}
+                <x-field label="Kode masuk" name="kodemasuk" hint="dibuat otomatis">
+                    <div class="relative">
+                        <input type="text" x-model="kode" readonly class="block w-full rounded-md border border-sand bg-cream-deep/60 px-4 py-3 font-mono text-lg tracking-widest text-ink outline-none">
+                        <input type="hidden" name="kodemasuk" :value="kode">
+                        <button type="button" @click="generate()" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md bg-ink px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-cream transition hover:bg-rust">Ulang</button>
                     </div>
-                    <input type="text" id="kode2" disabled class="form-control">
+                </x-field>
+
+                <div class="md:col-span-2">
+                    <x-field label="Deskripsi *" name="deskripsi" hint="ciri khas meja (opsional)">
+                        <textarea name="deskripsi" rows="3" required placeholder="Misal: meja di dekat jendela, meja panjang keluarga..."
+                            class="block w-full rounded-md border border-sand bg-cream-deep/40 px-4 py-3 text-sm text-ink outline-none transition placeholder:text-ink-mute/70 focus:border-terracotta focus:bg-white focus:ring-2 focus:ring-terracotta/20"></textarea>
+                    </x-field>
                 </div>
-                <!-- <button class="btn btn-primary col-xs-1 space" onclick="generate();"> Generate</button> -->
+            </div>
 
-                <div class="clearfix visible-xs-block"></div>
-                
-                <div class="form-group col-xs-12">
-                    <label for="exampleInputDes">Deskripsi*</label>
-                     {!! Form::textarea('deskripsi', null, 
-                        array('required', 'class'=>'form-control','rows'=>5, 'placeholder'=>'Masukkan Deskripsi Meja')) !!}
-                </div>
+            <p class="mt-5 text-xs text-ink-mute">* wajib diisi</p>
+        </div>
 
-                <div class="clearfix visible-xs-block"></div>
-
-               
-                <div class="form-group col-xs-12">
-                    <p>*harus diisi</p>
-                </div>
-                <div class = "col-xs-3 col-xs-offset-3">
-                    <a href="{{ url('/manajermeja') }}" id="batal-button" class="btn btn-primary col-xs-12">
-                        Batal
-                    </a>
-                </div>
-                <div class = "col-xs-3">
-                    {!! Form::submit('Simpan', array('class' => 'btn btn-primary col-xs-12', 'id' => 'simpan-button')) !!}
-                </div>
-                <div class="clearfix visible-xs-block"></div>
-                <div class="clearfix visible-xs-block"></div>
-                {!! Form::close() !!}
-            </div>            
-        </div>   
-    </div>
-</div>
-
-
-<script type="text/javascript">
-    function generate()
-    {
-        var text = "";
-        var possible = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-
-        for( var i = 0; i < 5; i++ )
-            text += possible.charAt(Math.floor(Math.random() * possible.length));
-
-        $('#kode').val(text);
-        $('#kode2').val(text);
-    }
-
-    generate();
-</script>
-
-@endsection
+        <div class="flex items-center justify-end gap-3">
+            <a href="{{ url('/manajermeja') }}" class="text-xs font-semibold uppercase tracking-[0.14em] text-ink-mute hover:text-ink">Batal</a>
+            <x-button variant="primary" size="md">Simpan meja</x-button>
+        </div>
+    </form>
+</x-layouts.staff>

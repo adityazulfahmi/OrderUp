@@ -1,3 +1,5 @@
 node_modules/
+public/build/
+public/hot
 temporary screenshots/
 .DS_Store

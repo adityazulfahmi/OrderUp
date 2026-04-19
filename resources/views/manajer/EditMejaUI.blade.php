@@ -1,63 +1,39 @@
-@extends('manajer')
+<x-layouts.staff
+    :title="'Ubah Meja ' . $meja->nomormeja"
+    pageEyebrow="Manajer &middot; Meja"
+    :pageTitle="'Ubah meja ' . $meja->nomormeja"
+    pageLead="Kode masuk bersifat permanen dan hanya dapat diatur ulang oleh sistem."
+>
+    @if ($errors->any())
+        <div class="mb-6"><x-alert variant="error"><ul class="list-disc pl-4 space-y-0.5">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></x-alert></div>
+    @endif
 
-@section('content')
+    <form method="POST" action="{{ route('editmeja_update', $meja->id_meja) }}" class="space-y-8">
+        @csrf
+        @method('PUT')
 
-<ul>
-    @foreach($errors->all() as $error)
-        <li></li>
-    @endforeach
-</ul>
-<div class="container">
-    <div class="row">
-        <div class="col-md-10 col-md-offset-2">
-            @if(Session::has('message'))                
-                <div class="alert {{ Session::get('alert-class') }}">
-                    <a href="#" class="close" data-dismiss="alert">&times;</a>
-                    {{ Session::get('message') }}
+        <div class="surface p-6 md:p-8">
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <x-field label="Nomor meja *" name="nomormeja">
+                    <x-input name="nomormeja" :value="$meja->nomormeja" :required="true" />
+                </x-field>
+
+                <x-field label="Kode masuk" name="kodemasuk" hint="tidak dapat diubah">
+                    <x-input name="kodemasuk" :value="$meja->kodemasuk" readonly />
+                </x-field>
+
+                <div class="md:col-span-2">
+                    <x-field label="Deskripsi" name="deskripsi">
+                        <textarea name="deskripsi" rows="3" required
+                            class="block w-full rounded-md border border-sand bg-cream-deep/40 px-4 py-3 text-sm text-ink outline-none transition focus:border-terracotta focus:bg-white focus:ring-2 focus:ring-terracotta/20">{{ $meja->deskripsi }}</textarea>
+                    </x-field>
                 </div>
-            @endif
-            
-            <div class="col-xs-12 panel" id="formEditKaryawan">
-                <h3>Edit Meja #{{$meja->nomormeja}}</h3>
+            </div>
+        </div>
 
-                <div class="form-group col-xs-8">
-                    {!! Form::model($meja, array('route' => array('editmeja_update', $meja->id_meja), 'method' => 'PUT')) !!}
-
-                    {!! Form::label('Nomor Meja') !!}
-                    {!! Form::text('nomormeja', null, 
-                        array('required', 'class'=>'form-control', 'placeholder'=>'Masukkan Nomor Meja')) !!}
-                </div>
-                <div class="form-group col-xs-8">
-                    {!! Form::label('Kode Masuk Meja') !!}
-                    {!! Form::text('kodemasuk', null, 
-                        array('required', 'class'=>'form-control', 'placeholder'=>'Masukkan Kode Masuk Meja', 'readonly')) !!}
-                </div>
-
-                <div class="clearfix visible-xs-block"></div>
-                
-                <div class="form-group col-xs-12">
-                    <label for="exampleInputDes">Deskripsi</label>
-                     {!! Form::textarea('deskripsi', null, 
-                        array('required', 'class'=>'form-control','rows'=>5, 'placeholder'=>'Masukkan Deskripsi Meja')) !!}
-                </div>
-
-                <div class="clearfix visible-xs-block"></div>
-
-               
-                <div class = "col-xs-3 col-xs-offset-3">
-                        <a href="{{ url('/manajermeja') }}" id="batal-button" class="btn btn-primary col-xs-12">
-                            Batal
-                        </a>
-                    </div>
-                    <div class = "col-xs-3">
-                        {!! Form::submit('Simpan', array('class' => 'btn btn-primary col-xs-12', 'id' => 'simpan-button')) !!}
-                    </div>
-                </div>
-                {!! Form::close() !!}
-            </div>            
-        </div>   
-    </div>
-</div>
-
-
-@endsection
+        <div class="flex items-center justify-end gap-3">
+            <a href="{{ url('/manajermeja') }}" class="text-xs font-semibold uppercase tracking-[0.14em] text-ink-mute hover:text-ink">Batal</a>
+            <x-button variant="primary" size="md">Simpan perubahan</x-button>
+        </div>
+    </form>
+</x-layouts.staff>

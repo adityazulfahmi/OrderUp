@@ -1,114 +1,77 @@
-@extends('manajer')
+<x-layouts.staff
+    :title="'Tambah ' . ucfirst($role)"
+    pageEyebrow="Manajer &middot; Karyawan"
+    :pageTitle="'Tambah ' . ucfirst($role) . ' baru'"
+    pageLead="Tambah karyawan baru ke sistem. Sandi sementara akan dibuat otomatis dan dapat diubah oleh karyawan saat masuk pertama."
+>
+    @if ($errors->any())
+        <div class="mb-6"><x-alert variant="error"><ul class="list-disc pl-4 space-y-0.5">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></x-alert></div>
+    @endif
 
-@section('content')
+    <form method="POST" action="{{ route('addkaryawan_store') }}" enctype="multipart/form-data" class="space-y-8" x-data="{
+        pass: '',
+        generate() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            let out = '';
+            for (let i = 0; i < 8; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+            this.pass = out;
+        },
+        init() { this.generate(); },
+    }">
+        @csrf
 
-<ul>
-    @foreach($errors->all() as $error)
-        <li></li>
-    @endforeach
-</ul>
-<div class="container">
-    <div class="row">
-        <div class="col-md-10 col-md-offset-2">
-            @if(Session::has('message'))                
-                <div class="alert {{ Session::get('alert-class') }}">
-                    <a href="#" class="close" data-dismiss="alert">&times;</a>
-                    {{ Session::get('message') }}
+        <input type="hidden" name="role" value="{{ $role }}">
+        <input type="hidden" name="password" :value="pass">
+
+        <div class="surface p-6 md:p-8">
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <x-field label="Nama lengkap *" name="name">
+                    <x-input name="name" placeholder="Nama karyawan" :required="true" :autofocus="true" />
+                </x-field>
+
+                <x-field label="Email *" name="email">
+                    <x-input type="email" name="email" placeholder="nama@restoran.id" :required="true" />
+                </x-field>
+
+                <x-field label="Telepon *" name="telepon">
+                    <x-input name="telepon" placeholder="081234567890" :required="true" />
+                </x-field>
+
+                <x-field label="Tanggal mulai bekerja *" name="tanggal_mulai">
+                    <x-input type="date" name="tanggal_mulai" :required="true" />
+                </x-field>
+
+                <div class="md:col-span-2">
+                    <x-field label="Alamat *" name="alamat">
+                        <x-input name="alamat" placeholder="Alamat lengkap" :required="true" />
+                    </x-field>
                 </div>
-            @endif
 
-            <div class="col-xs-12 panel" id="formEditKaryawan">
-                <h3>Tambah {{ ucfirst($role) }}</h3>
-                
-                {!! Form::open(array('route' => 'addkaryawan_store', 'class' => 'form','files'=>true)) !!}
-
-                <div class="form-group col-xs-12">
-
-                    {!! Form::label('Nama*') !!}
-                    {!! Form::text('name', null, 
-                        array('required', 'class'=>'form-control', 'placeholder'=>'')) !!}
+                <div class="md:col-span-2">
+                    <x-field label="Foto karyawan *" name="foto" hint="png / jpg">
+                        <input type="file" name="foto" accept="image/*" required
+                            class="block w-full rounded-md border border-sand bg-cream-deep/40 px-4 py-3 text-sm text-ink file:mr-3 file:rounded file:border-0 file:bg-ink file:px-3 file:py-1.5 file:text-xs file:font-semibold file:uppercase file:tracking-[0.14em] file:text-cream hover:file:bg-rust focus:border-terracotta focus:bg-white focus:ring-2 focus:ring-terracotta/20">
+                    </x-field>
                 </div>
 
-                <div class="form-group col-xs-12">
-
-                    {!! Form::label('Email*') !!}
-                    {!! Form::email('email', null, 
-                        array('required', 'class'=>'form-control', 'placeholder'=>'')) !!}
-                </div>
-
-                <div style="display:none;">
-                    <div class="form-group">
-                        {!! Form::label('Password') !!}
-                        <input name="password" type="password" id="pass" value="123123123"> 
+                <div class="md:col-span-2 rounded-md border border-dashed border-ember/40 bg-ember/5 p-4 text-sm">
+                    <div class="flex items-center justify-between gap-4">
+                        <div>
+                            <div class="text-[10px] font-semibold uppercase tracking-[0.2em] text-rust">Sandi sementara</div>
+                            <div class="mt-1 font-mono text-lg tracking-widest text-ink" x-text="pass"></div>
+                        </div>
+                        <button type="button" @click="generate()" class="rounded-md bg-ink px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-cream hover:bg-rust">Buat ulang</button>
                     </div>
-
-                    <div class="form-group">
-                        {!! Form::label('Role') !!}
-                        <select name="role" value="{{ $role }}">
-                            <option selected="true">{{ $role }}</option>
-                        </select>
-                    </div>
-
+                    <p class="mt-2 text-xs text-ink-mute">Berikan sandi ini kepada karyawan. Disarankan mengganti setelah masuk pertama kali.</p>
                 </div>
-
-                <div class="form-group col-xs-12">
-                    {!! Form::label('Alamat*') !!}
-                    {!! Form::text('alamat', null, 
-                        array('required', 'class'=>'form-control', 'placeholder'=>'')) !!}
-                </div>
-
-                <div class="form-group col-xs-12">
-                    <label>Telepon*</label>
-                    {!! Form::text('telepon', null, 
-                        array('required', 'class'=>'form-control', 'placeholder'=>'')) !!}
-                </div>
-
-                <div class="form-group col-xs-6">
-
-                    {!! Form::label('Foto*') !!}
-
-                    <input id="menu-pic" type="file" class="file" required
-                    {!! Form::file('foto', array('required', 'class'=>'form-control')) !!}
-                </div>
-
-
-                <div class="form-group col-xs-6">
-                    <label>Tanggal Mulai Bekerja*</label><br>
-                    {!! Form::input('date', 'tanggal_mulai') !!}
-                </div>
-
-                <div class="clearfix visible-xs-block"></div>
-
-                <div class="form-group col-xs-12">
-                    <p>*harus diisi</p>
-                </div>
-                <div class = "col-xs-3 col-xs-offset-3">
-                    <a href="{{ url('/manajerkaryawan') }}" id="batal-button" class="btn btn-primary col-xs-12">
-                        Batal
-                    </a>
-                </div>
-                <div class = "col-xs-3">
-                    {!! Form::submit('Simpan', array('class' => 'btn btn-primary col-xs-12', 'id' => 'simpan-button')) !!}
-                </div>
-
-                {!! Form::close() !!}
             </div>
+
+            <p class="mt-5 text-xs text-ink-mute">* wajib diisi</p>
         </div>
-    </div>
-</div>
 
-<script type="text/javascript">
-    function generate()
-    {
-        var text = "";
-        var possible = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-
-        for( var i = 0; i < 8; i++ )
-            text += possible.charAt(Math.floor(Math.random() * possible.length));
-
-        $('#pass').val(text);
-    }
-
-    generate();
-</script>
-@endsection
+        <div class="flex items-center justify-end gap-3">
+            <a href="{{ url('/manajerkaryawan') }}" class="text-xs font-semibold uppercase tracking-[0.14em] text-ink-mute hover:text-ink">Batal</a>
+            <x-button variant="primary" size="md">Simpan karyawan</x-button>
+        </div>
+    </form>
+</x-layouts.staff>

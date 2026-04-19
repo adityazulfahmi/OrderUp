@@ -1,65 +1,52 @@
-@extends('app')
+@php
+    $iconUser = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>';
+    $iconMail = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
+    $iconLock = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>';
+@endphp
 
-@section('content')
-<div class="container-fluid">
-	<div class="row">
-		<div class="col-md-8 col-md-offset-2">
-			<div class="panel panel-default">
-				<div class="panel-heading">Register</div>
-				<div class="panel-body">
-					@if (count($errors) > 0)
-						<div class="alert alert-danger">
-							<strong>Whoops!</strong> There were some problems with your input.<br><br>
-							<ul>
-								@foreach ($errors->all() as $error)
-									<li>{{ $error }}</li>
-								@endforeach
-							</ul>
-						</div>
-					@endif
+<x-layouts.auth
+    title="Daftar"
+    eyebrow="Pendaftaran &middot; Akun Baru"
+    heading='Bergabung<br><span class="italic text-terracotta-deep">ke dapur kami.</span>'
+    tagline="Buat akun untuk mulai menggunakan OrderUp di restoran Anda."
+>
+    <x-slot:formEyebrow>Akun Baru</x-slot:formEyebrow>
+    <x-slot:formTitle>Detail akun Anda.</x-slot:formTitle>
 
-					<form class="form-horizontal" role="form" method="POST" action="{{ url('/auth/register') }}">
-						<input type="hidden" name="_token" value="{{ csrf_token() }}">
+    @if ($errors->any())
+        <x-alert variant="error" class="mb-6">
+            <ul class="list-disc pl-4 space-y-0.5">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </x-alert>
+    @endif
 
-						<div class="form-group">
-							<label class="col-md-4 control-label">Name</label>
-							<div class="col-md-6">
-								<input type="text" class="form-control" name="name" value="{{ old('name') }}">
-							</div>
-						</div>
+    <form method="POST" action="{{ url('/auth/register') }}" class="space-y-5">
+        @csrf
 
-						<div class="form-group">
-							<label class="col-md-4 control-label">E-Mail Address</label>
-							<div class="col-md-6">
-								<input type="email" class="form-control" name="email" value="{{ old('email') }}">
-							</div>
-						</div>
+        <x-field label="Nama lengkap" name="name">
+            <x-input name="name" placeholder="Nama Anda" :autofocus="true" :required="true" :icon="$iconUser" />
+        </x-field>
 
-						<div class="form-group">
-							<label class="col-md-4 control-label">Password</label>
-							<div class="col-md-6">
-								<input type="password" class="form-control" name="password">
-							</div>
-						</div>
+        <x-field label="Email" name="email">
+            <x-input type="email" name="email" placeholder="nama@restoran.id" autocomplete="email" :required="true" :icon="$iconMail" />
+        </x-field>
 
-						<div class="form-group">
-							<label class="col-md-4 control-label">Confirm Password</label>
-							<div class="col-md-6">
-								<input type="password" class="form-control" name="password_confirmation">
-							</div>
-						</div>
+        <x-field label="Sandi" name="password">
+            <x-input type="password" name="password" placeholder="••••••••" autocomplete="new-password" :required="true" :icon="$iconLock" />
+        </x-field>
 
-						<div class="form-group">
-							<div class="col-md-6 col-md-offset-4">
-								<button type="submit" class="btn btn-primary">
-									Register
-								</button>
-							</div>
-						</div>
-					</form>
-				</div>
-			</div>
-		</div>
-	</div>
-</div>
-@endsection
+        <x-field label="Konfirmasi sandi" name="password_confirmation">
+            <x-input type="password" name="password_confirmation" placeholder="••••••••" autocomplete="new-password" :required="true" :icon="$iconLock" />
+        </x-field>
+
+        <x-button variant="primary" size="lg" class="w-full">Daftar</x-button>
+    </form>
+
+    <div class="mt-8 flex items-center justify-between border-t border-sand pt-6 text-sm">
+        <span class="text-ink-mute">Sudah punya akun?</span>
+        <a href="{{ url('/auth/login') }}" class="font-semibold text-rust transition hover:text-ink">Masuk di sini &rarr;</a>
+    </div>
+</x-layouts.auth>

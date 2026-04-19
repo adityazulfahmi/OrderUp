@@ -1,46 +1,51 @@
-<!DOCTYPE html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Order Up!</title>
+@php
+    $iconKey = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M15 7h3a2 2 0 012 2v6a2 2 0 01-2 2h-3"/><circle cx="9" cy="12" r="3"/><path d="M12 12h9"/></svg>';
+@endphp
 
-		{!! HTML::style('assets/css/bootstrap.min.css') !!}
-		{!! HTML::style('assets/css/bootstrap-theme.min.css') !!}
-		{!! HTML::style('assets/css/stylePelanggan.css') !!}
+<x-layouts.auth
+    title="Masuk Meja"
+    eyebrow="Meja &middot; Bersantap"
+    heading='Selamat datang<br>di meja Anda.<br><span class="italic text-terracotta-deep">Kami tuangkan.</span>'
+    tagline="Masukkan kode yang tertera pada kartu meja Anda untuk mulai memesan."
+>
+    <x-slot:formEyebrow>Kode Meja</x-slot:formEyebrow>
+    <x-slot:formTitle>Mulai pesanan Anda.</x-slot:formTitle>
+    <x-slot:formSubtitle>Anda akan tetap pada meja ini hingga pesanan tuntas.</x-slot:formSubtitle>
 
-		{!! HTML::script('assets/js/jquery-1.11.2.min.js') !!}
-		{!! HTML::script('assets/js/jquery-migrate-1.2.1.min.js') !!}
-		{!! HTML::script('assets/js/bootstrap.min.js') !!}
-	</head>
+    @if ($errors->any())
+        <x-alert variant="error" class="mb-6">
+            <ul class="list-disc pl-4">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </x-alert>
+    @endif
 
-	<body>
-		<div id="main" class="col-sm-6 col-sm-offset-3">
+    <form method="POST" action="{{ route('meja.login.submit') }}" class="space-y-6">
+        @csrf
 
-			@if ($errors->any())
-				<div class="alert alert-danger">
-					<a href="#" class="close" data-dismiss="alert">&times;</a>
-					<ul class="list-unstyled" style="margin-bottom:0">
-						@foreach ($errors->all() as $error)
-							<li>{{ $error }}</li>
-						@endforeach
-					</ul>
-				</div>
-			@endif
+        <x-field label="Kode meja" name="kode" hint="contoh: A-12">
+            <x-input
+                name="kode"
+                placeholder="Masukkan kode meja"
+                autocomplete="off"
+                :autofocus="true"
+                :required="true"
+                :icon="$iconKey"
+            />
+        </x-field>
 
-			<div id="logo">
-				{!! HTML::image('assets/img/logo.png', 'logo-order-up', ['width' => '90%']) !!}
-			</div>
+        <x-button variant="primary" size="lg" class="w-full">
+            <span>Buka menu</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4 transition-transform group-hover:translate-x-1">
+                <path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd"/>
+            </svg>
+        </x-button>
+    </form>
 
-			<div id="login" class="col-sm-8 col-sm-offset-2 clearfix">
-				<form id="formIn" class="form-horizontal" role="form" method="POST" action="{{ route('meja.login.submit') }}">
-					{{ csrf_field() }}
-					<input id="kode-in" type="text" required placeholder="Kode Meja" class="form-control" name="kode" autofocus>
-					<div id="btnIn" class="col-xs-12">
-						<button type="submit" id="btn-in" class="btn">Masuk</button>
-					</div>
-				</form>
-			</div>
-		</div>
-	</body>
-</html>
+    <div class="mt-8 flex items-center justify-between border-t border-sand pt-6 text-sm">
+        <span class="text-ink-mute">Bukan tamu?</span>
+        <a href="{{ url('/auth/login') }}" class="font-semibold text-rust transition hover:text-ink">Masuk sebagai staf &rarr;</a>
+    </div>
+</x-layouts.auth>

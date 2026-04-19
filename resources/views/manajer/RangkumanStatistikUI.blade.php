@@ -1,41 +1,54 @@
-@extends('manajer')
+@php
+    $fmtRp = fn ($n) => 'Rp ' . number_format($n, 0, ',', '.');
+    $maxPenjualan = collect($bulans)->max('jumlah') ?: 1;
+    $totalPenjualan = collect($bulans)->sum('jumlah');
+@endphp
 
-@section('content')
-<div class="main col-md-10 col-md-offset-2">
-	<div class="judul-halaman col-xs-10 col-xs-offset-1"> 
-		Rangkuman Statistik
-	</div>
-	<div class="isi col-xs-12" style="overflow:auto; height:470px;">
-		<!-- FOREACH DI SINI -->
-		@foreach($bulans as $bulan)
-		<div id="rangkuman-stat1" class="rangkuman-stat col-xs-10 col-xs-offset-1 clearfix">
-				<div id="bulan1" class="bulan col-xs-5 col-xs-offset-1">
-					{{$bulan['nama']}} {{$bulan['tahun']}}
-				</div>
+<x-layouts.staff
+    title="Rangkuman Statistik"
+    pageEyebrow="Manajer &middot; Statistik"
+    pageTitle="Rangkuman penjualan"
+    pageLead="Total pendapatan bulanan dari seluruh transaksi restoran."
+>
+    <x-slot:actions>
+        <a href="{{ url('/statistikbulanan/now') }}" class="inline-flex items-center gap-2 rounded-md border border-sand bg-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-ink-soft hover:border-terracotta hover:text-rust">Detail bulanan</a>
+        <a href="{{ url('/statistikmingguan/now') }}" class="inline-flex items-center gap-2 rounded-md bg-ink px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-cream hover:bg-rust">Detail mingguan</a>
+    </x-slot:actions>
 
-				<div class="col-xs-3">
-					Total Penjualan
-				</div>
+    <div class="grid gap-6 md:grid-cols-3">
+        <div class="rounded-xl border border-sand bg-ink p-6 text-cream md:col-span-2">
+            <div class="text-[10px] font-semibold uppercase tracking-[0.22em] text-ember">Total keseluruhan</div>
+            <div class="mt-2 font-display text-5xl font-semibold tracking-tight">{{ $fmtRp($totalPenjualan) }}</div>
+            <p class="mt-3 text-sm text-cream/70">Akumulasi pendapatan dari semua bulan yang tercatat.</p>
+        </div>
+        <div class="rounded-xl border border-sand bg-white p-6">
+            <div class="text-[10px] font-semibold uppercase tracking-[0.22em] text-ink-mute">Periode</div>
+            <div class="mt-2 font-display text-4xl font-semibold tracking-tight">{{ count($bulans) }}</div>
+            <p class="mt-3 text-sm text-ink-mute">bulan tercatat</p>
+        </div>
+    </div>
 
-				<div id="total-penjualan1" class="total col-xs-3">
-					<?php
-					echo "Rp " .str_replace(",",".",number_format($bulan['jumlah'], 0)).",-";
-					?>
-					<!-- Rp {{$bulan['jumlah']}} -->
-				</div>
-		</div>
-		@endforeach
-
-	</div>
-	<!-- ENDFOREACH -->
-</div>
-		
-<script type="text/javascript">
-	function formatRp(num) {
-	    var p = num.toFixed(2).split(".");
-	    return "Rp " + p[0].split("").reverse().reduce(function(acc, num, i, orig) {
-	        return  num + (i && !(i % 3) ? "." : "") + acc;
-	    }, "") + "," + p[1];
-	}
-</script>
-@endsection
+    <section class="mt-10 rounded-xl border border-sand bg-white">
+        <header class="flex items-center justify-between border-b border-sand px-5 py-4">
+            <h2 class="font-display text-lg font-medium tracking-tight">Per bulan</h2>
+            <span class="text-[10px] uppercase tracking-[0.22em] text-ink-mute">{{ count($bulans) }} entri</span>
+        </header>
+        <ul class="divide-y divide-sand">
+            @foreach ($bulans as $bulan)
+                @php $pct = $maxPenjualan > 0 ? ($bulan['jumlah'] / $maxPenjualan) * 100 : 0; @endphp
+                <li class="px-5 py-4">
+                    <div class="flex items-center justify-between gap-4">
+                        <div class="flex items-baseline gap-3">
+                            <span class="font-display text-xl font-medium text-ink">{{ $bulan['nama'] }}</span>
+                            <span class="text-xs uppercase tracking-[0.18em] text-ink-mute">{{ $bulan['tahun'] }}</span>
+                        </div>
+                        <span class="font-display text-lg font-semibold text-ink">{{ $fmtRp($bulan['jumlah']) }}</span>
+                    </div>
+                    <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-cream-deep">
+                        <div class="h-full rounded-full bg-gradient-to-r from-terracotta to-ember" style="width: {{ $pct }}%"></div>
+                    </div>
+                </li>
+            @endforeach
+        </ul>
+    </section>
+</x-layouts.staff>

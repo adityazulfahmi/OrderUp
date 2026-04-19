@@ -1,216 +1,96 @@
-<!DOCTYPE html>
-<html>
-	<head>
- 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		@section('description')
-		<meta name="description" content="" />
-		@show
-		<meta name="author" content="PPLA05" />
-		
-		@section('title')
-		<title>Order Up!</title>
-		@show
+@php
+    $categories = [
+        ['slug' => 'rekomendasi', 'label' => 'Rekomendasi', 'note' => 'Pilihan chef', 'icon' => 'assets/img/rekomendasi.png'],
+        ['slug' => 'pembuka',     'label' => 'Pembuka',     'note' => 'Untuk pengantar', 'icon' => 'assets/img/pembuka.png'],
+        ['slug' => 'utama',       'label' => 'Hidangan Utama', 'note' => 'Bintang meja', 'icon' => 'assets/img/utama.png'],
+        ['slug' => 'sampingan',   'label' => 'Sampingan',   'note' => 'Teman setia', 'icon' => 'assets/img/sampingan.png'],
+        ['slug' => 'penutup',     'label' => 'Penutup',     'note' => 'Manis di akhir', 'icon' => 'assets/img/penutup.png'],
+        ['slug' => 'minuman',     'label' => 'Minuman',     'note' => 'Dingin atau hangat', 'icon' => 'assets/img/minuman.png'],
+    ];
+@endphp
 
-		{!! HTML::style('assets/css/bootstrap.min.css') !!}
-		{!! HTML::style('assets/css/bootstrap-theme.min.cs') !!} 
-		{!! HTML::style('assets/css/stylePelanggan.css') !!}
-		{!! HTML::style('assets/css/slippry.css') !!}
-		@section('css')
-		
+<x-layouts.customer title="Menu">
+    <x-slot:hero>
+        <div class="relative mx-auto max-w-5xl px-5 pt-10 md:pt-14">
+            <div class="display-rule mb-6">— Sedang populer</div>
+            <div class="flex items-baseline justify-between gap-4">
+                <h1 class="font-display text-4xl font-medium leading-[1] tracking-[-0.02em] md:text-5xl">
+                    Promosi <span class="italic text-terracotta-deep">hari ini.</span>
+                </h1>
+                <span class="text-xs uppercase tracking-[0.22em] text-ink-mute">geser &rarr;</span>
+            </div>
 
-		@section('head-js')
-		@show		
-		{!! HTML::script('assets/js/jquery-1.11.2.min.js'); !!}
-		{!! HTML::script('assets/js/jquery-migrate-1.2.1.min.js'); !!}
-		{!! HTML::script('assets/js/bootstrap.min.js'); !!}
-		{!! HTML::script('assets/js/slippry.min.js'); !!}	
+            @if (isset($menu_promosi) && count($menu_promosi) > 0)
+                <div class="-mx-5 mt-6 overflow-x-auto px-5 pb-3 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                    <ul class="flex snap-x snap-mandatory gap-4">
+                        @foreach ($menu_promosi as $m)
+                            <li class="group relative aspect-[4/5] w-64 shrink-0 snap-start overflow-hidden rounded-xl border border-sand bg-white shadow-[0_8px_30px_-12px_rgba(139,45,19,0.25)]">
+                                <a href="{{ url('menu/promosi') }}" class="block h-full w-full">
+                                    <img src="{{ route('photo.menu', $m->photoname) }}" alt="{{ $m->name }}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
+                                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/85 via-ink/30 to-transparent p-4 text-cream">
+                                        <span class="chip bg-ember/20 text-cream border-ember/40">Promo</span>
+                                        <h3 class="mt-2 font-display text-xl font-medium leading-tight">{{ $m->name }}</h3>
+                                    </div>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+        </div>
+    </x-slot:hero>
 
+    <section class="pt-2">
+        <div class="flex items-baseline justify-between gap-4">
+            <div>
+                <div class="display-rule mb-3">— Kategori</div>
+                <h2 class="font-display text-3xl font-medium tracking-tight md:text-4xl">Pilih suasana hati Anda.</h2>
+            </div>
+        </div>
 
-	</head>
-	
-	<body>
-		@if (Auth::guest())
-		<div id = "main" class="col-sm-6 col-sm-offset-3"> 
-			@if (count($errors) > 0)
-				<div class="alert alert-danger">
-    				<a href="#" class="close" data-dismiss="alert">&times;</a>
-					<strong>Whoops!</strong><br>
-					<ul>
-						@foreach ($errors->all() as $error)
-							{{ $error }}<br>
-						@endforeach
-					</ul>
-				</div>
-			@endif
-			<div id ="logo">
-				<img src= "assets/img/logo.png" width= 90%> 
-			</div>
-			
-			<div id= "text-content" class='container-fluid'>
-				<h4>Selamat Datang</h4>
-				<hr width = 80%>
-				Silahkan masukkan kode log in yang sudah diberikan oleh pelayan kami
-			</div>
-			<div id= "login" class ='col-sm-8 col-sm-offset-2'>
-				<form id= "formIn" class="form-horizontal" role="form" method="POST" action="{{ url('/auth/login') }}">
-				<input type="hidden" name="_token" value="{{ csrf_token() }}">
-				<input id= "isKaryawan" type="hidden" class="form-control" name="isKaryawan" value="false">
-					<input id= "kode-in" type="text" required placeholder="Kode Login"
-						class="form-control" name="email">
-					<input style="display:none" id="password" type="password" 
-						required placeholder="Password" class="form-control" name="password">
+        <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5">
+            @foreach ($categories as $i => $cat)
+                <a href="{{ url('menu/' . $cat['slug']) }}"
+                   style="animation-delay: {{ $i * 60 }}ms"
+                   class="group relative flex flex-col justify-between overflow-hidden rounded-xl border border-sand bg-white p-5 shadow-[0_4px_20px_-10px_rgba(26,20,16,0.1)] transition duration-300 hover:-translate-y-1 hover:border-terracotta hover:shadow-[0_16px_40px_-16px_rgba(212,91,52,0.35)] animate-[rise_0.8s_both]">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <div class="text-[10px] font-semibold uppercase tracking-[0.22em] text-ink-mute">{{ $cat['note'] }}</div>
+                            <h3 class="mt-2 font-display text-2xl font-medium leading-tight tracking-tight">{{ $cat['label'] }}</h3>
+                        </div>
+                        <div class="shrink-0 rounded-full border border-sand bg-cream-deep p-3 transition group-hover:bg-terracotta group-hover:border-terracotta">
+                            <img src="{{ asset($cat['icon']) }}" alt="" class="h-10 w-10 object-contain transition group-hover:brightness-0 group-hover:invert">
+                        </div>
+                    </div>
+                    <div class="mt-6 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.18em] text-ink-mute">
+                        <span>Lihat menu</span>
+                        <span class="transition-transform group-hover:translate-x-1 text-ink">→</span>
+                    </div>
+                </a>
+            @endforeach
+        </div>
+    </section>
 
-					<div id="btnIn" class = "col-xs-12"><button onclick="setpwd()"
-					type="submit" id= "btn-in" class= "btn">Log In</button></div>
-					<script type="text/javascript">
-						function setpwd()
-						{
-							$('#password').val($('#kode-in').val());
-						}
-					</script>
-				</form>
-			</div>
-		</div>
-		@else
-		<div id="nav" class="container">
-		    <nav class="navbar navbar-default navbar-general">
-		        <div class="container-fluid">
-		            <div class="navbar-header">
-		                <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#bar">
-		                    <span class="sr-only">Toggle Navigation</span>
-		                    <span class="icon-bar"></span>
-		                    <span class="icon-bar"></span>
-		                    <span class="icon-bar"></span>
-		                </button>
-		                <div class = 'navbar-logo'>
-		                	<a  href=#>
-		                		{!! HTML::image('assets/img/logo.png', 'logo-order-up', array( 'width' => '120px')) !!}
-		                	</a>
-		                </div>
-		            	<div id = "right" class="nav navbar-nav navbar-right">     
-		            		{!! HTML::image('assets/img/panggil.png', 'panggil', array( 'width' => '60px', 'data-toggle' => 'modal', 'data-target' => '#menu-modal-panggil')) !!}              
-
-		                </div>
-		            </div>
-		
-		            <div class="collapse navbar-collapse" id="bar">
-		                <ul class="nav navbar-nav">
-		                    <li><a href="{{ url('/listpesanan')}}">Lihat Daftar Pesanan</a></li>
-		                    <li><a href="{{ url('/pembayaran')}}">Pembayaran</a></li>
-		                    <li><a href="{{ url('/tutorial')}}">Cara Penggunaan</a></li>
-		                </ul>
-		            </div>
-		        </div>
-		    </nav>
-		</div>
-
-<!-- CONTENT -->
-<div id = "content " class="clearfix">
-	<div class="pengisi-atas">
-		
-	</div><br>
-	<div id= "promo" class = "col-sm-8 col-sm-offset-2">
-		{!! HTML::image('assets/img/promosi-title.png', 'panggil', array( 'width' => '150px')) !!} <br>           
-		<ul id="slippry-demo">
-		@foreach ($menu_promosi as $menu)
-			<li>
-			    <a href="{{ url('menu/promosi')}}">
-			    	<img src="{{ route('photo.menu', $menu->photoname) }}" alt="{{ $menu->name }}" width="200px">
-			    </a>
-			</li>
-		@endforeach
-		</ul>
-	</div>
-		
-	<div id="content1" class="container">
-		<div id= "kategori-main" class="col-sm-8 col-sm-offset-2">
-			<div id= "kategori1" class= "col-xs-12 text-center">
-				<div id="btn-kat1" class = "col-xs-4">
-					<a href= "{{ url('menu/rekomendasi')}}">
-	    				{!! HTML::image('assets/img/rekomendasi.png', 'Rekomendasi', array( 'width' => '70px')) !!}              
-					</a>
-				</div>
-				
-				<div id="btn-kat2" class = "col-xs-4">
-					<a href= "{{ url('menu/pembuka')}}">
-	    				{!! HTML::image('assets/img/pembuka.png', 'Pembuka', array( 'width' => '70px')) !!}              
-					</a>
-				</div>
-				
-				<div id="btn-kat3" class = "col-xs-4">
-					<a href= "{{ url('menu/utama') }}">
-	    				{!! HTML::image('assets/img/utama.png', 'Utama', array( 'width' => '70px')) !!}              
-					</a>
-				</div>
-				<div class="clearfix visible-xs-block"></div>
-			</div>
-			
-			<div id= "kategori2" class= "col xs-12 text-center">
-				<div id="btn-kat4" class = "col-xs-4">
-					<a href= "{{ url('menu/sampingan')}}">
-	    				{!! HTML::image('assets/img/sampingan.png', 'Sampingan', array( 'width' => '70px')) !!}              
-					</a>
-				</div>
-				
-				<div id="btn-kat5" class = "col-xs-4">
-					<a href= "{{ url('menu/penutup')}}">
-	    				{!! HTML::image('assets/img/penutup.png', 'Penutup', array( 'width' => '70px')) !!}              
-					</a>
-				</div>
-				
-				<div id="btn-kat6" class = "col-xs-4">
-					<a href= "{{ url('menu/minuman')}}">
-	    				{!! HTML::image('assets/img/minuman.png', 'Minuman', array( 'width' => '70px')) !!}              
-					</a>
-				</div>
-				<div class="clearfix visible-xs-block"></div>
-			</div>
-		</div>
-	</div>
-</div>
-
-<!-- MODAL DETAIL -->
-
-  		<div class="modal fade" id="menu-modal-panggil" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="selected">
-
-		  	<div class="modal-dialog">
-			    <div class="modal-content">
-			      	<div class="modal-header">
-			        	<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="selected">&times;</span></button>
-			      	</div>
-
-			      	<div class="modal-body">
-			       		{!! Form::open(array('route' => 'addpemanggilan', 'class' => 'form')) !!}
-				        <div id= "nama-panggil" class= "col-xs-12 space-bottom text-center">
-				        	<b>Apa yang Anda butuhkan?</b> 
-				        </div>
-				  
-			        	 <div class="form-group col-xs-12">
-                 			{!! Form::textarea('deskripsi', null, 
-                    			array('class'=>'form-control','rows'=>5, 'placeholder'=>'Masukkan kebutuhan Anda (opsional)')) !!}
-           				 </div>
-				        <div class = "col-xs-3">
-				        	{!!Form::hidden('id_meja', '1') !!}
-                			{!! Form::submit('Simpan', array('class' => 'btn btn-primary col-xs-12', 'id' => 'simpan-button')) !!}
-                			{!! Form::close() !!}
-            			</div>
-            		</div>
-            		<div class="modal-footer">
-            		</div>
-			    </div>
-			</div>
-		</div>
-
-		<script>
-			$(document).ready(
-				function(){
-					$('#slippry-demo').slippry({
-						adaptiveHeight: false
-					});
-				}
-			);
-		</script>
-		@endif
-	</body>
-</html>
+    <section class="mt-14 rounded-xl border border-sand bg-white/60 p-6 md:p-10">
+        <div class="grid gap-6 md:grid-cols-[1.2fr_1fr] md:items-center">
+            <div>
+                <div class="display-rule mb-3">— Bertamu</div>
+                <h2 class="font-display text-3xl font-medium tracking-tight md:text-4xl">Tenang saja — <span class="italic text-terracotta-deep">semua di ujung jari.</span></h2>
+                <p class="mt-4 max-w-lg text-ink-soft leading-relaxed">
+                    Pesanan, pembatalan, pembayaran, dan ulasan — semuanya bisa Anda lakukan tanpa perlu memanggil pelayan. Namun jika Anda butuh bantuan, tombol panggil selalu tersedia di pojok atas.
+                </p>
+            </div>
+            <div class="flex flex-col gap-3 text-sm">
+                <a href="{{ url('/listpesanan') }}" class="flex items-center justify-between rounded-md border border-sand bg-cream-deep/60 px-4 py-3 font-medium transition hover:border-terracotta hover:bg-white">
+                    <span>Daftar Pesanan</span><span>→</span>
+                </a>
+                <a href="{{ url('/pembayaran') }}" class="flex items-center justify-between rounded-md border border-sand bg-cream-deep/60 px-4 py-3 font-medium transition hover:border-terracotta hover:bg-white">
+                    <span>Pembayaran</span><span>→</span>
+                </a>
+                <a href="{{ url('/tutorial') }}" class="flex items-center justify-between rounded-md border border-sand bg-cream-deep/60 px-4 py-3 font-medium transition hover:border-terracotta hover:bg-white">
+                    <span>Cara Penggunaan</span><span>→</span>
+                </a>
+            </div>
+        </div>
+    </section>
+</x-layouts.customer>

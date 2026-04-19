@@ -1,140 +1,87 @@
-@extends('pelanggan')
+<x-layouts.customer title="Ulasan">
+    <section x-data="{
+        total: {{ count($id_name) }},
+        shown: 1,
+        show(i) { this.shown = i; },
+    }">
+        <div class="display-rule mb-3">— Terima kasih</div>
+        <h1 class="font-display text-4xl font-medium leading-tight tracking-[-0.02em] md:text-5xl">
+            Bantu kami <span class="italic text-terracotta-deep">melayani lebih baik.</span>
+        </h1>
+        <p class="mt-4 max-w-xl text-ink-soft leading-relaxed">
+            Penilaian Anda membantu dapur dan layanan kami terus berkembang. Ulasan ini bersifat opsional.
+        </p>
 
-@section('content')
-<script type="text/javascript">
-	var ulasan_menu = 1;
-</script>
-<div id = "content" class="clearfix">
-	<div class="pengisi-atas"></div>
-	<h4 class="text-center white">Bantu kami dalam memberikan layanan terbaik untuk Anda</h4>
+        <form method="POST" action="{{ route('simpanulasan') }}" class="mt-10 space-y-8">
+            @csrf
+            <input type="hidden" name="total" value="{{ count($id_name) }}">
 
-	<div class="kotak-putih small-padding">
-		<!-- ULASAN LAYANAN GOES HERE -->
-		{!! Form::open(array('route' => 'simpanulasan', 'class' => 'form')) !!}
-		<h4>Ulasan Layanan</h4>
-		{!! Form::textarea('deskripsiRestoran', null,
-            array('class'=>'form-control','rows'=>4, 'placeholder'=>'Tuliskan ulasan layanan Anda di sini')) !!}
-        {!! Form::hidden('total', count($id_name)) !!}
+            {{-- Service review --}}
+            <div class="rounded-xl border border-sand bg-white p-6 md:p-8">
+                <h2 class="font-display text-2xl font-medium tracking-tight">Ulasan layanan</h2>
+                <p class="mt-1 text-sm text-ink-mute">Bagaimana pengalaman Anda bersama tim kami?</p>
 
+                <div class="mt-5">
+                    <x-field label="Nilai layanan" name="nilailayanan">
+                        <x-star-rating name="nilailayanan" />
+                    </x-field>
+                </div>
 
-		<div class="stars">
-		    <input class="star star-5" id="star-5" type="radio" name="star" value="5" />
-		    <label class="star star-5" for="star-5"></label>
-		    <input class="star star-4" id="star-4" type="radio" name="star" value="4"/>
-		    <label class="star star-4" for="star-4"></label>
-		    <input class="star star-3" id="star-3" type="radio" name="star" value="3"/>
-		    <label class="star star-3" for="star-3"></label>
-		    <input class="star star-2" id="star-2" type="radio" name="star" value="2"/>
-		    <label class="star star-2" for="star-2"></label>
-		    <input class="star star-1" id="star-1" type="radio" name="star" value="1"/>
-		    <label class="star star-1" for="star-1"></label>
-		</div>
-		<div style="display:none">
-			<input type="text" class="form-control" name="nilailayanan" id="nilailayanan">
-		</div>
-		<script type="text/javascript">
-			$("input:radio[name=star]").click(function() {
-			    $("#nilailayanan").val($(this).val());
-			});
-		</script>
-		<hr>
+                <div class="mt-5">
+                    <x-field label="Tanggapan" name="deskripsiRestoran" hint="opsional">
+                        <textarea name="deskripsiRestoran" rows="3" placeholder="Pelayan ramah, ruangan nyaman, ..."
+                            class="block w-full rounded-md border border-sand bg-cream-deep/40 px-4 py-3 text-sm text-ink outline-none transition placeholder:text-ink-mute/70 focus:border-terracotta focus:bg-white focus:ring-2 focus:ring-terracotta/20"></textarea>
+                    </x-field>
+                </div>
+            </div>
 
-		<!-- ULASAN MENU GOES HERE -->
-		@for ($i = 1; $i < count($id_name) + 1; $i++)
-		<div class="new_ulasan{{ $i }}" >
-			<h4>Ulasan Menu {{ $i }}</h4>
-			{!! Form::select('selectbox'.$i , $id_name, null, array('class' => 'form-control selectpicker' )) !!}
-	          <br><br>
-	        {!! Form::hidden('id'.$i, array_keys($id_name)[$i-1]) !!}
-			{!! Form::textarea('deskripsi'.$i, null,
-	                        array('class'=>'form-control','rows'=>4, 'placeholder'=>'Tuliskan ulasan menu Anda di sini')) !!}
-			<div class="stars">
-			    <input class="star star-5" id="star-5{{ $i }}" type="radio" name="star{{ $i }}" value="5"/>
-				<label class="star star-5" for="star-5{{ $i }}"></label>
-			    <input class="star star-4" id="star-4{{ $i }}" type="radio" name="star{{ $i }}" value="4" />
-			    <label class="star star-4" for="star-4{{ $i }}"></label>
-			    <input class="star star-3" id="star-3{{ $i }}" type="radio" name="star{{ $i }}" value="3" />
-			    <label class="star star-3" for="star-3{{ $i }}"></label>
-			    <input class="star star-2" id="star-2{{ $i }}" type="radio" name="star{{ $i }}" value="2" />
-			    <label class="star star-2" for="star-2{{ $i }}"></label>
-			    <input class="star star-1" id="star-1{{ $i }}" type="radio" name="star{{ $i }}" value="1" />
-			    <label class="star star-1" for="star-1{{ $i }}"></label>
-			</div>
-			<div style="display:none">
-				<input type="text" class="form-control" name="nilaimenu{{ $i }}" id="nilaimenu{{ $i }}">
-			</div>
-			<script type="text/javascript">
-				$("input:radio[name=star{{ $i }}]").click(function() {
-				    $("#nilaimenu{{ $i }}").val($(this).val());
-				});
-			</script>
-			<hr>
-		</div>
-		@endfor
+            {{-- Menu reviews --}}
+            @foreach (array_values($id_name) as $i => $menuName)
+                @php $n = $i + 1; $id = array_keys($id_name)[$i]; @endphp
+                <div x-show="shown >= {{ $n }}" x-cloak class="rounded-xl border border-sand bg-white p-6 md:p-8">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-display text-2xl font-medium tracking-tight">Ulasan menu #{{ $n }}</h2>
+                        <span class="chip">{{ $menuName }}</span>
+                    </div>
 
-		<h5 class="text-right"><a  class="harga-menu" id="addnewulasan">Tambah ulasan menu baru</a></h5>
+                    <input type="hidden" name="selectbox{{ $n }}" value="{{ $menuName }}">
+                    <input type="hidden" name="id{{ $n }}" value="{{ $id }}">
 
-		<a href="#" data-toggle="modal" data-target="#konfirmasilewatkan" class="harga-menu col-xs-9 " style="font-size:90%; padding-top:10px; margin-btoom:20px;"> Lewatkan </a>
+                    <div class="mt-5">
+                        <x-field label="Nilai menu" name="nilaimenu{{ $n }}">
+                            <x-star-rating name="nilaimenu{{ $n }}" />
+                        </x-field>
+                    </div>
 
-		{!! Form::submit('Simpan', array('class'=>'btn btn-primary col-xs-3')) !!}
-		{!! Form::close()!!}
-		<div class="pengisi"></div>
-	</div>
+                    <div class="mt-5">
+                        <x-field label="Tanggapan" name="deskripsi{{ $n }}" hint="opsional">
+                            <textarea name="deskripsi{{ $n }}" rows="3" placeholder="Rasa, porsi, tampilan..."
+                                class="block w-full rounded-md border border-sand bg-cream-deep/40 px-4 py-3 text-sm text-ink outline-none transition placeholder:text-ink-mute/70 focus:border-terracotta focus:bg-white focus:ring-2 focus:ring-terracotta/20"></textarea>
+                        </x-field>
+                    </div>
+                </div>
+            @endforeach
 
-	<div class="pengisi"></div>
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <button type="button" @click="if(shown < total) shown++;" x-show="shown < total" class="text-xs font-semibold uppercase tracking-[0.18em] text-rust underline decoration-dotted underline-offset-4 transition hover:text-ink">
+                    + Tambah ulasan menu
+                </button>
 
-<!-- MODAL -->
-<div class="modal fade" id="konfirmasilewatkan" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-      </div>
-      <div class="modal-body">
-	      	 <div class= "col-xs-12 clearfix space-bottom">
-        		Tidak ingin memberikan ulasan?
-        	</div>
-        	<div class="col-xs-8 col-xs-offset-2">
-        		{!! Form::open(array('route' => 'logout')) !!}
-        		{!! Form::hidden('cara', 'tunai') !!}
-					</div>
-        	<div id="btn-cancel" class="col-xs-10 col-xs-offset-1 space">
-				<button data-dismiss="modal" class="btn btn-primary col-xs-5">Batal</button>
-				{!! Form::submit('Ya', array('class'=>'btn btn-primary col-xs-5 col-xs-offset-2')) !!}
-				{!! Form::close()!!}
-			</div>
+                <div class="flex items-center gap-3">
+                    <button type="button" @click="$dispatch('open-modal', 'konfirmasi-lewatkan')" class="text-xs font-semibold uppercase tracking-[0.14em] text-ink-mute hover:text-ink">Lewatkan</button>
+                    <x-button variant="primary" size="md">Simpan ulasan</x-button>
+                </div>
+            </div>
+        </form>
 
-        <br>
-      </div>
-      <div class="modal-footer row">
-
-      </div>
-
-    </div>
-  </div>
-</div>
-
-<script type="text/javascript">
-	var ulasan_menu = 1;
-
-	//initialize
-	for(var ii = 2; ii < {{ count($id_name) }} + 1; ii++) {
-		$(".new_ulasan" + ii).hide("fast");
-	}
-
-
-	$('#addnewulasan').click(function(){
-		if (ulasan_menu <  {{ count($id_name) }})
-			$(".new_ulasan" + ++ulasan_menu).show("slow");
-
-		if (ulasan_menu ==  {{ count($id_name) }})
-			$('#addnewulasan').hide('slow');
-	});
-
-	//additional function
-
-
-
-
-</script>
-@endsection
+        <x-modal name="konfirmasi-lewatkan" title="Lewatkan ulasan?" size="sm">
+            <p class="text-sm leading-relaxed text-ink-soft">Anda yakin tidak ingin meninggalkan ulasan? Masukan Anda sangat berarti untuk tim kami.</p>
+            <form method="POST" action="{{ route('logout') }}" class="mt-5 flex items-center justify-end gap-3">
+                @csrf
+                <input type="hidden" name="cara" value="tunai">
+                <button type="button" @click="$dispatch('close-modal')" class="text-xs font-semibold uppercase tracking-[0.14em] text-ink-mute hover:text-ink">Batal</button>
+                <x-button variant="primary" size="md">Ya, lewatkan</x-button>
+            </form>
+        </x-modal>
+    </section>
+</x-layouts.customer>

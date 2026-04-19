@@ -1,194 +1,159 @@
-@extends('pelanggan')
-
-@section('content')
-<div id = "content" class="clearfix">
-	<div id="utama-title" class="col-xs-10 ">
-		@if(Session::has('message'))
-		    <div class="alert {{ Session::get('alert-class') }}">
-		        <a href="#" class="close" data-dismiss="alert">&times;</a>
-		        {{ Session::get('message') }}
-		    </div>
-		@endif
-		<h4 class="utama-title white"> Menu {{  ucfirst($kategori) }}</h4>
-	</div>
-	<div id="content-menu" class="col-sm-10 col-sm-offset-1">
-		@foreach ($list_menu as $menu)
-
-		<div id="$menu->id_menu" class ="text-center space-bottom col-sm-4 col-xs-12 clear-fix" data-toggle="modal" data-target="#menu-modal">
-      		<img src="{{ route('photo.menu', $menu->photoname) }}" width="100%" data-toggle="modal" data-target="#menu-modal{{ $menu->id_menu }}">
-      		<div class="white">
-      			@if($menu->is_rekomendasi == 1)
-          			<i class="fa fa-star"></i>
-          		@endif
-	      		<b>{{$menu->name}}</b>
-      		</div>
-      	</div>
-  		<div class="clearfix visible-xs-block space-bottom"></div>
-
-		<!-- Modal Detail -->
-
-		<!--tambahan css baru-->
-
-		<div class="modal fade" id="menu-modal{{$menu->id_menu}}" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
-			<div class="modal-dialog">
-
-			    <div class="modal-content">
-			      	<div class="modal-header">
-			        	<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-			      	</div>
-			      	<div class="modal-body">
-			    		<img src="{{ route('photo.menu', $menu->photoname) }}" alt="{{ $menu->name }}" width="100%" data-toggle="modal{{ $menu->id_menu }}" data-target="#menu-modal{{ $menu->id_menu }}">
-				        <div id= "nama-menu" class= "col-xs-12 space">
-				        @if($menu->is_rekomendasi == 1)
-	          			<i class="fa fa-star"></i>
-	          			@endif
-				        	<b>{{$menu->name}}</b>
-				        </div>
-
-				        @if ($menu->status == 1)
-			        	<div id="status-menu" class= "col-xs-12 text-left">
-			        		Tersedia
-			        	</div>
-						@else
-			        	<div id="status-menu" class= "col-xs-12 text-left">
-			        		<font color="#bb2828" size="2">Tidak Tersedia</font>
-			        	</div>
-			        	@endif
-
-				        <div id= "penjelasan-menu" class= "col-xs-12 text-center clearfix space-bottom">
-				        	{{ $menu->deskripsi }}
-				        </div>
-
-				        <!--ulasan menu-->
-				        <div id="rating-layanan1" class="rating rating-layanan col-xs-12">
-							<div id="angka-rating1" class="angka-rating">
-								<b>{{round(average($review,$menu->id_menu),1)}}</b>
-							</div>
-							<div id="star" class = "star-rating">
-								@if(floor(average($review,$menu->id_menu))==0)	<span class="rating r0">1/5</span>
-								@elseif(floor(average($review,$menu->id_menu))==1) <span class="rating r1">2/5</span>
-								@elseif(floor(average($review,$menu->id_menu))==2) <span class="rating r2">3/5</span>
-								@elseif(floor(average($review,$menu->id_menu))==3) <span class="rating r3">4/5</span>
-								@elseif(floor(average($review,$menu->id_menu))==4)	<span class="rating r4">5 /5</span>
-								@else	<span class="rating r5">1/5</span>
-								@endif
-							</div>
-						</div>
-						<!--ulasan menu-->
-			      	</div>
-			      	<div class="modal-footer">
-			      		<div id="harga-menu" class= "harga-menu col-xs-12">
-							<?php
-					        		echo "Rp " .str_replace(",",".",number_format($menu->harga, 0)).",-"
-					        ?>
-						</div>
-						<div id = "semua-ulasan" class = "col-xs-12">
-									<a href="{{ URL::to('ulasanmenu/'. $menu->id_menu) }}">Lihat semua ulasan</a>
-						</div>
-						 @if ($menu->status == 1)
-						<button type="button" class="btn btn-primary col-xs-4 col-xs-offset-8" data-dismiss="modal" data-toggle="modal" data-target="#modal-pesan{{$menu->id_menu}}">Pesan</button>
-						@endif
-			      	</div>
-			    </div>
-			</div>
-		</div>
-
-		<!-- Modal Add Pesan -->
-		<div class="modal fade" id="modal-pesan{{$menu->id_menu}}" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
-			<div class="modal-dialog">
-				<div class="modal-content">
-					<div class="modal-header">
-						<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-						<div class="text-center col-xs-12">
-							<h4>{{ $menu->name }}</h4>
-						</div>
-					</div>
-					<div class="modal-body">
-						<input id="satuan{{$menu->id_menu}}" style="display:none;" value="{{ $menu->harga }}">
-						{!! Form::open(array('route' => 'addpemesanan', 'class' => 'form-inline text-center center-block')) !!}
-						<div class= "col-xs-12 clearfix space-bottom text-center">
-							Berapa porsi yang Anda ingin pesan?
-						</div>
-						<!-- <input type="button" class="btn col-xs-1 col-xs-offset-2 text-center add_subs" value=" - "> -->
-						<div class="col-xs-6 col-xs-offset-3">
-		                    {!! Form::text('porsi', null,
-		                    array('required', 'class'=>'form-control', 'id'=>'porsi'.$menu->id_menu)) !!}
-						</div>
-						<!-- <input type="button" class="col-xs-1 btn add_subs" value=" + "> -->
-						<div class= "space col-xs-12 clearfix space-bottom">
-							Apakah Anda memiliki permintaan khusus?
-						</div>
-						{!! Form::textarea('deskripsi', null,
-                        array('class'=>'form-control','rows'=>5, 'placeholder'=>'Deskripsi Pemesanan (Optional)')) !!}
-
-                   		{!!Form::hidden('id_menu', $menu->id_menu) !!}
-                   		{!!Form::hidden('kategori', $kategori) !!}
-	                    <div class="col-xs-10 col-xs-offset-1">
-							<div class="col-xs-12 harga-menu space">
-								Total
-							</div>
-							<div id="harga-total{{$menu->id_menu}}" class="col-xs-12 harga-menu space-bottom">
-								<?php
-					        		echo "Rp " .str_replace(",",".",number_format($menu->harga, 0)).",-"
-					        	?>
-							</div>
-
-							<button data-dismiss="modal" class="btn btn-primary col-xs-4 col-xs-offset-2"> Cancel</button>
-               				{!! Form::submit('Pesan', array('class' => 'btn btn-primary col-xs-4 col-xs-offset-1')) !!}
-						</div>
-               		</div>
-               		<div class="modal-footer row"></div>
-				</div>
-				<script type="text/javascript">
-					$('#porsi{{$menu->id_menu}}').val('1');
-
-					$('#porsi{{$menu->id_menu}}').change(function perkalian(){
-						var total = $('#satuan{{$menu->id_menu}}').val() * $('#porsi{{$menu->id_menu}}').val();
-						$('#harga-total{{$menu->id_menu}}').text(formatRp(total));
-					});
-				</script>
-			    {!! Form::close() !!}
-			</div>
-		</div>
-		@endforeach
-	</div>
-</div>
-
-<div class="pengisi"></div>
-
-<div id= "footer" class="col-xs-12">
-	<a href="{{ url('/') }}">
-    	{!! HTML::image('assets/img/kembali.png', 'panggil', array( 'width' => '70px')) !!}
-    </a>
-</div>
-
-<script type="text/javascript">
-	function formatRp(num) {
-	    var p = num.toFixed(2).split(".");
-	    return "Rp " + p[0].split("").reverse().reduce(function(acc, num, i, orig) {
-	        return  num + (i && !(i % 3) ? "." : "") + acc;
-	    }, "") + "," + p[1];
-	}
-
-
-</script>
-
-<?php
-
-function average($arr, $id)
-{
-    $count=0;
-    $sum = 0;
-    for ($i = 0; $i < count($arr); $i++)
-    {
-    	if($arr[$i]->id_menu==$id){
-        	$sum += $arr[$i]->nilai;
-        	$count++;
-    	}
+@php
+    if (!function_exists('average')) {
+        function average($arr, $id) {
+            $count = 0; $sum = 0;
+            foreach ($arr as $r) {
+                if ($r->id_menu == $id) { $sum += $r->nilai; $count++; }
+            }
+            return $count > 0 ? $sum / $count : 0;
+        }
     }
-    if($sum==0) return $sum;
-    else return $sum / $count;
-}
-?>
+    $fmtRp = fn ($n) => 'Rp ' . number_format($n, 0, ',', '.');
+@endphp
 
-@endsection
+<x-layouts.customer :title="'Menu ' . ucfirst($kategori)">
+    <section>
+        <div class="flex items-end justify-between gap-4">
+            <div>
+                <div class="display-rule mb-3">— Kategori</div>
+                <h1 class="font-display text-4xl font-medium leading-tight tracking-[-0.02em] md:text-5xl">
+                    Menu <span class="italic text-terracotta-deep">{{ ucfirst($kategori) }}.</span>
+                </h1>
+            </div>
+            <a href="{{ url('/home') }}" class="hidden shrink-0 text-xs font-semibold uppercase tracking-[0.18em] text-rust transition hover:text-ink md:block">&larr; Semua kategori</a>
+        </div>
+
+        @if (count($list_menu) === 0)
+            <div class="mt-10 rounded-xl border border-dashed border-sand bg-white/40 p-10 text-center">
+                <p class="font-display text-2xl text-ink">Belum ada menu pada kategori ini.</p>
+                <p class="mt-2 text-sm text-ink-mute">Coba kategori lain atau tanyakan pada pelayan.</p>
+            </div>
+        @endif
+
+        <div class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach ($list_menu as $menu)
+                @php $rating = round(average($review, $menu->id_menu), 1); @endphp
+                <article class="group relative flex flex-col overflow-hidden rounded-xl border border-sand bg-white shadow-[0_8px_28px_-16px_rgba(26,20,16,0.2)] transition hover:-translate-y-1 hover:shadow-[0_16px_40px_-16px_rgba(212,91,52,0.35)]">
+                    <button type="button" @click="$dispatch('open-modal', 'menu-{{ $menu->id_menu }}')" class="relative aspect-[4/3] overflow-hidden bg-cream-deep text-left">
+                        <img src="{{ route('photo.menu', $menu->photoname) }}" alt="{{ $menu->name }}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
+                        @if ($menu->is_rekomendasi == 1)
+                            <span class="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-ink/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-cream backdrop-blur">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-3 w-3 text-ember"><path fill-rule="evenodd" d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401Z" clip-rule="evenodd"/></svg>
+                                Rekomendasi
+                            </span>
+                        @endif
+                        @if ($menu->status != 1)
+                            <span class="absolute right-3 top-3 rounded-full bg-rust px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-cream">Habis</span>
+                        @endif
+                    </button>
+
+                    <div class="flex flex-1 flex-col p-5">
+                        <div class="flex items-start justify-between gap-4">
+                            <h3 class="font-display text-xl font-medium leading-tight tracking-tight">{{ $menu->name }}</h3>
+                            @if ($rating > 0)
+                                <div class="flex shrink-0 items-center gap-1 rounded-full bg-cream-deep px-2.5 py-1 text-xs font-semibold text-ink">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-3 w-3 text-ember"><path fill-rule="evenodd" d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401Z" clip-rule="evenodd"/></svg>
+                                    {{ $rating }}
+                                </div>
+                            @endif
+                        </div>
+                        <p class="mt-3 line-clamp-2 text-sm text-ink-soft">{{ $menu->deskripsi }}</p>
+                        <div class="mt-5 flex items-center justify-between">
+                            <span class="font-display text-xl font-semibold tracking-tight text-ink">{{ $fmtRp($menu->harga) }}</span>
+                            <button type="button" @click="$dispatch('open-modal', 'menu-{{ $menu->id_menu }}')" class="text-xs font-semibold uppercase tracking-[0.18em] text-rust transition hover:text-ink">
+                                Detail &rarr;
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+                {{-- Menu detail modal --}}
+                <x-modal name="menu-{{ $menu->id_menu }}" size="lg">
+                    <div class="-m-6">
+                        <div class="relative aspect-[16/9] overflow-hidden bg-cream-deep">
+                            <img src="{{ route('photo.menu', $menu->photoname) }}" alt="{{ $menu->name }}" class="h-full w-full object-cover">
+                        </div>
+                        <div class="p-6">
+                            <div class="flex items-start justify-between gap-4">
+                                <div>
+                                    @if ($menu->is_rekomendasi == 1)
+                                        <div class="chip">⭐ Rekomendasi</div>
+                                    @endif
+                                    <h3 class="mt-2 font-display text-3xl font-medium tracking-tight">{{ $menu->name }}</h3>
+                                </div>
+                                <button type="button" @click="$dispatch('close-modal')" class="rounded-full p-2 text-ink-mute hover:bg-ink/5 hover:text-ink" aria-label="Tutup">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5"><path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"/></svg>
+                                </button>
+                            </div>
+
+                            <p class="mt-4 text-sm leading-relaxed text-ink-soft">{{ $menu->deskripsi }}</p>
+
+                            <div class="mt-6 grid grid-cols-2 gap-4 border-y border-sand py-4 text-sm">
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.2em] text-ink-mute">Harga</div>
+                                    <div class="mt-1 font-display text-2xl font-semibold">{{ $fmtRp($menu->harga) }}</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.2em] text-ink-mute">Rating</div>
+                                    <div class="mt-1 font-display text-2xl font-semibold">{{ $rating > 0 ? $rating . '/5' : '—' }}</div>
+                                </div>
+                            </div>
+
+                            <div class="mt-5 flex items-center justify-between gap-3">
+                                <a href="{{ url('ulasanmenu/' . $menu->id_menu) }}" class="text-xs font-semibold uppercase tracking-[0.18em] text-rust underline decoration-dotted underline-offset-4 hover:text-ink">Lihat semua ulasan</a>
+
+                                @if ($menu->status == 1)
+                                    <x-button
+                                        variant="primary"
+                                        size="md"
+                                        @click.stop="$dispatch('close-modal'); setTimeout(() => $dispatch('open-modal', 'order-{{ $menu->id_menu }}'), 250)"
+                                        type="button"
+                                    >Pesan menu</x-button>
+                                @else
+                                    <span class="chip border-rust/30 text-rust bg-rust/5">Tidak tersedia</span>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                </x-modal>
+
+                {{-- Order modal --}}
+                @if ($menu->status == 1)
+                    <x-modal name="order-{{ $menu->id_menu }}" :title="'Pesan ' . $menu->name" size="md">
+                        <div x-data="{ porsi: 1, harga: {{ $menu->harga }} }">
+                            <form method="POST" action="{{ route('addpemesanan') }}" class="space-y-5">
+                                @csrf
+                                <input type="hidden" name="id_menu" value="{{ $menu->id_menu }}">
+                                <input type="hidden" name="kategori" value="{{ $kategori }}">
+
+                                <x-field label="Jumlah porsi" name="porsi">
+                                    <div class="flex items-center gap-3">
+                                        <button type="button" @click="porsi = Math.max(1, porsi - 1)" class="flex h-11 w-11 items-center justify-center rounded-md border border-sand bg-white text-xl text-ink-soft transition hover:border-terracotta hover:text-terracotta">−</button>
+                                        <input name="porsi" type="number" min="1" x-model="porsi" class="block w-full rounded-md border border-sand bg-cream-deep/40 px-4 py-3 text-center text-lg font-medium text-ink outline-none focus:border-terracotta focus:bg-white focus:ring-2 focus:ring-terracotta/20">
+                                        <button type="button" @click="porsi = porsi + 1" class="flex h-11 w-11 items-center justify-center rounded-md border border-sand bg-white text-xl text-ink-soft transition hover:border-terracotta hover:text-terracotta">+</button>
+                                    </div>
+                                </x-field>
+
+                                <x-field label="Permintaan khusus" name="deskripsi" hint="opsional">
+                                    <textarea name="deskripsi" rows="3" placeholder="Contoh: tidak pedas, tanpa bawang"
+                                        class="block w-full rounded-md border border-sand bg-cream-deep/40 px-4 py-3 text-sm text-ink outline-none transition placeholder:text-ink-mute/70 focus:border-terracotta focus:bg-white focus:ring-2 focus:ring-terracotta/20"></textarea>
+                                </x-field>
+
+                                <div class="flex items-center justify-between border-t border-sand pt-4">
+                                    <div>
+                                        <div class="text-[10px] uppercase tracking-[0.2em] text-ink-mute">Total</div>
+                                        <div class="mt-1 font-display text-2xl font-semibold" x-text="'Rp ' + (harga * porsi).toLocaleString('id-ID')"></div>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <button type="button" @click="$dispatch('close-modal')" class="text-xs font-semibold uppercase tracking-[0.14em] text-ink-mute transition hover:text-ink">Batal</button>
+                                        <x-button variant="ember" size="md">Tambah pesanan</x-button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </x-modal>
+                @endif
+            @endforeach
+        </div>
+    </section>
+</x-layouts.customer>

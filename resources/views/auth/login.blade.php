@@ -1,70 +1,76 @@
+@php
+    $iconMail = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
+    $iconLock = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>';
+@endphp
 
-<!DOCTYPE html>
-<html lang = "en">
-	<head>	
- 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		@section('description')
-		<meta name="description" content="" />
-		@show
-		<meta name="author" content="PPLA05" />
-		
-		@section('title')
-		<title>Order Up!</title>
-		@show
+<x-layouts.auth
+    title="Masuk Staf"
+    eyebrow="Staf &middot; Akses Dapur &amp; Lantai"
+    heading='Pagi dini<br><span class="italic text-terracotta-deep">hingga tutup meja.</span>'
+    tagline="Dashboard untuk manajer, koki, dan pelayan. Semua mesin restoran dalam satu pintu."
+>
+    <x-slot:formEyebrow>Staf Only</x-slot:formEyebrow>
+    <x-slot:formTitle>Masuk dengan akun staf Anda.</x-slot:formTitle>
+    <x-slot:formSubtitle>Kredensial diberikan oleh manajer restoran.</x-slot:formSubtitle>
 
-		{!! HTML::style('assets/css/bootstrap.min.css') !!}
-		{!! HTML::style('assets/css/bootstrap-theme.min.cs') !!} 
-		{!! HTML::style('assets/css/styleKaryawan.css') !!}
-		@section('css')
-		
+    @if ($errors->any())
+        <x-alert variant="error" class="mb-6">
+            <ul class="list-disc pl-4 space-y-0.5">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </x-alert>
+    @endif
 
-		@section('head-js')
-		@show		
-		{!! HTML::script('assets/js/jquery-1.11.2.min.js'); !!}
-		{!! HTML::script('assets/js/jquery-migrate-1.2.1.min.js'); !!}
-		{!! HTML::script('assets/js/bootstrap.min.js'); !!}				
-	</head>	
-	
-	<body>
-		<div id = "main" class="col-sm-6 col-sm-offset-3"> 
-			@if (count($errors) > 0)
-				<div class="alert alert-danger">
-    				<a href="#" class="close" data-dismiss="alert">&times;</a>
-					<strong>Whoops!</strong><br>
-					<ul>
-						@foreach ($errors->all() as $error)
-							{{ $error }}<br>
-						@endforeach
-					</ul>
-				</div>
-			@endif
-			<div id ="logo">
-				{!! HTML::image('assets/img/logo.png', 'logo-order-up', array( 'width' => '90%')) !!}
-			</div>
-			
-			<div id= "login" class ='col-sm-8 col-sm-offset-2 clearfix'>
-				<form id= "formIn" class="form-horizontal" role="form" method="POST" action="{{ url('/auth/login') }}">
-				<input type="hidden" name="_token" value="{{ csrf_token() }}">
-				<input id= "isKaryawan" type="hidden" class="form-control" name="isKaryawan" value="true">
-				<input id= "email-in" type="email" required placeholder="Email" class="form-control" name="email" value="{{ old('email') }}">
-				<input id= "password" type="password" required placeholder="Password" class="form-control" name="password">
+    <form method="POST" action="{{ url('/auth/login') }}" class="space-y-5">
+        @csrf
+        <input type="hidden" name="isKaryawan" value="true">
 
-				<div class="col-xs-12">
-					<div id = "remember-me" class ="col-sm-6 col-xs-12">
-						<input id="check" type="checkbox" value="remember" name="remember"><a href = "#" id="remember">Remember me</a>
-					</div>
-					
-					<div id = "forgot-password" class="col-sm-6 col-xs-12">
-						<a href="{{ url('/password/email') }}">Lupa kode log in</a>
-					</div>
-					<div class="clearfix visible-xs-block"></div>
-				</div>
-				<div class="clearfix visible-xs-block"></div>
+        <x-field label="Email" name="email">
+            <x-input
+                type="email"
+                name="email"
+                placeholder="nama@restoran.id"
+                autocomplete="email"
+                :autofocus="true"
+                :required="true"
+                :icon="$iconMail"
+            />
+        </x-field>
 
-				<div id="btnIn" class = "col-xs-12"><button type="submit" id= "btn-in" class= "btn">Log In</button></div>
-			</form>
-			</div>
-		</div>
-	</body>
-</html>
+        <x-field label="Kata sandi" name="password">
+            <x-input
+                type="password"
+                name="password"
+                placeholder="••••••••"
+                autocomplete="current-password"
+                :required="true"
+                :icon="$iconLock"
+            />
+        </x-field>
+
+        <div class="flex items-center justify-between pt-1">
+            <label class="inline-flex cursor-pointer select-none items-center gap-2 text-xs text-ink-soft">
+                <input type="checkbox" name="remember" value="1" class="peer sr-only">
+                <span class="relative h-4 w-8 rounded-full bg-sand transition peer-checked:bg-terracotta">
+                    <span class="absolute left-0.5 top-0.5 h-3 w-3 rounded-full bg-white transition peer-checked:translate-x-4"></span>
+                </span>
+                <span class="font-medium uppercase tracking-[0.14em]">Ingat saya</span>
+            </label>
+            <a href="{{ url('/password/email') }}" class="text-xs font-semibold uppercase tracking-[0.14em] text-rust transition hover:text-ink">Lupa sandi?</a>
+        </div>
+
+        <x-button variant="primary" size="lg" class="w-full">
+            <span>Masuk dashboard</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4 transition-transform group-hover:translate-x-1">
+                <path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd"/>
+            </svg>
+        </x-button>
+    </form>
+
+    <div class="mt-8 flex items-center justify-between border-t border-sand pt-6 text-sm">
+        <span class="text-ink-mute">Tamu restoran?</span>
+        <a href="{{ url('/') }}" class="font-semibold text-rust transition hover:text-ink">Masuk lewat kode meja &rarr;</a>
+    </div>
+</x-layouts.auth>

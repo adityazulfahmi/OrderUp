@@ -1,40 +1,42 @@
 <!DOCTYPE html>
-<html lang = "en">
-	<head>	
- 		<title>Order Up!</title>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1">
-		
-		<!-- Latest compiled and minified CSS -->
-		<link rel="stylesheet" href="assets/css/bootstrap.min.css">
-		
-		<!-- Optional theme -->
-		<link rel="stylesheet" href="assets/css/bootstrap-theme.min.css">
-		
-		<link rel= "stylesheet" type = "text/css" href ="assets/css/stylePelanggan.css">
-		
-		<script src="assets/js/jquery-1.11.2.min.js"></script>
-		<script src="assets/js/jquery-migrate-1.2.1.min.js"></script>
-		
-		<!-- Latest compiled and minified JavaScript -->
-		<script src="assets/js/bootstrap.min.js"></script>			
-	</head>
-	
-	<body>
-			<div id = "main" class="col-sm-6 col-sm-offset-3"> 
-				<div id ="logo">
-					<img src= "assets/img/logo.png" width= 90%> 
-				</div>
-				
-				<div id= "text-content" class = 'container-fluid'>
-					<p> Harap menunggu.
-					</p>
-					<p>
-					Pelayan kami akan segera mengantarkan <em>bill</em> ke meja Anda.
-					</p>
-					<hr width = 80%>
-					<h3>Terima kasih.</h3>
-				</div>
-			</div>
-	</body>
+<html lang="id" class="antialiased">
+<x-head title="Terima kasih" />
+<body class="min-h-screen bg-cream font-sans text-ink">
+
+<div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10">
+    <div class="absolute -top-24 -left-24 h-[28rem] w-[28rem] rounded-full bg-terracotta/15 blur-3xl"></div>
+    <div class="absolute -bottom-40 -right-24 h-[26rem] w-[26rem] rounded-full bg-ember/12 blur-[120px]"></div>
+</div>
+<div class="grain pointer-events-none fixed inset-0 -z-10" aria-hidden="true"></div>
+
+<main class="relative mx-auto flex min-h-screen max-w-2xl flex-col items-center justify-center px-6 py-16 text-center">
+    <x-brand-mark size="lg" class="animate-[float_6s_ease-in-out_infinite]" />
+
+    <div class="display-rule mt-8">— Terima Kasih</div>
+    <h1 class="mt-6 font-display text-5xl font-medium leading-[0.95] tracking-[-0.03em] md:text-6xl">
+        Sampai jumpa <span class="italic text-terracotta-deep">di meja berikutnya.</span>
+    </h1>
+    <p class="mt-6 max-w-md text-ink-soft leading-relaxed">
+        Harap menunggu sebentar — pelayan kami akan segera mengantarkan <em>bill</em> ke meja Anda.
+    </p>
+
+    <div class="mt-10 h-px w-40 bg-sand"></div>
+
+    <div class="mt-10 grid grid-cols-3 gap-8 text-xs uppercase tracking-[0.2em] text-ink-mute">
+        <div>
+            <div class="font-display text-2xl text-ink">∞</div>
+            <div class="mt-1">Suapan</div>
+        </div>
+        <div>
+            <div class="font-display text-2xl text-ink">01</div>
+            <div class="mt-1">Meja</div>
+        </div>
+        <div>
+            <div class="font-display text-2xl text-ink">Rumah</div>
+            <div class="mt-1">Rasa</div>
+        </div>
+    </div>
+</main>
+
+</body>
 </html>

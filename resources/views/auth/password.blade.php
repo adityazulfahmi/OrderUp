@@ -1,45 +1,53 @@
-@extends('app')
+@php
+    $iconMail = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
+@endphp
 
-@section('content')
-<div class="container-fluid">
-	<div class="row">
-		<div class="col-md-8 col-md-offset-2">
-			@if (session('status'))
-				<div class="alert alert-success">
-					{{ session('status') }}
-				</div>
-			@endif
+<x-layouts.auth
+    title="Pemulihan Sandi"
+    eyebrow="Pemulihan &middot; Akun Staf"
+    heading='Kelupaan sandi?<br><span class="italic text-terracotta-deep">Kami kirim tautan.</span>'
+    tagline="Masukkan alamat email terdaftar. Kami akan mengirim tautan untuk mengatur ulang kata sandi Anda."
+>
+    <x-slot:formEyebrow>Reset</x-slot:formEyebrow>
+    <x-slot:formTitle>Pulihkan akses.</x-slot:formTitle>
+    <x-slot:formSubtitle>Tautan berlaku selama 60 menit setelah dikirim.</x-slot:formSubtitle>
 
-			@if (count($errors) > 0)
-				<div class="alert alert-danger">
-					<strong>Whoops!</strong> There were some problems with your input.<br><br>
-					<ul>
-						@foreach ($errors->all() as $error)
-							<li>{{ $error }}</li>
-						@endforeach
-					</ul>
-				</div>
-			@endif
+    @if (session('status'))
+        <x-alert variant="success" class="mb-6">{{ session('status') }}</x-alert>
+    @endif
 
-			<div id ="logo">
-		        {!! HTML::image('assets/img/logo.png', 'logo-order-up', array( 'width' => '70%')) !!}
-			</div>
-			
-			<form id= "login" class ='col-sm-8 col-sm-offset-2' method="POST" action="{{ url('/password/email') }}">
-				<input type="hidden" name="_token" value="{{ csrf_token() }}">
+    @if ($errors->any())
+        <x-alert variant="error" class="mb-6">
+            <ul class="list-disc pl-4 space-y-0.5">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </x-alert>
+    @endif
 
-				<div class="col-md-4 control-label space">Email Address</div>
-				<div class="col-md-6">
-					<input type="email" class="form-control" name="email" value="{{ old('email') }}" placeholder="Masukkan alamat email Anda">
-				</div>
+    <form method="POST" action="{{ url('/password/email') }}" class="space-y-6">
+        @csrf
 
-				<div class="col-md-6 col-md-offset-4">
-					<button type="submit" class="btn btn-primary">
-						Send Password Reset Link
-					</button>
-				</div>
-			</form>
-		</div>
-	</div>
-</div>
-@endsection
+        <x-field label="Alamat email" name="email">
+            <x-input
+                type="email"
+                name="email"
+                placeholder="nama@restoran.id"
+                autocomplete="email"
+                :autofocus="true"
+                :required="true"
+                :icon="$iconMail"
+            />
+        </x-field>
+
+        <x-button variant="primary" size="lg" class="w-full">
+            <span>Kirim tautan pemulihan</span>
+        </x-button>
+    </form>
+
+    <div class="mt-8 flex items-center justify-between border-t border-sand pt-6 text-sm">
+        <a href="{{ url('/auth/login') }}" class="font-semibold text-rust transition hover:text-ink">&larr; Kembali masuk</a>
+        <span class="text-ink-mute">Butuh bantuan? Hubungi manajer.</span>
+    </div>
+</x-layouts.auth>
